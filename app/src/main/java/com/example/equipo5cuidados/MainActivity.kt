@@ -4,18 +4,26 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.equipo5cuidados.navigation.AppDestinations
@@ -52,9 +60,31 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppConSesion(authViewModel: AuthViewModel) {
     val usuario by authViewModel.usuario.collectAsStateWithLifecycle()
+    var verDirectorioDirecto by rememberSaveable { mutableStateOf(false) }
+
     val actual = usuario
-    if (actual == null) {
-        LoginScreen(viewModel = authViewModel, modifier = Modifier.fillMaxSize())
+    if (verDirectorioDirecto) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TextButton(
+                onClick = { verDirectorioDirecto = false },
+                modifier = Modifier.padding(top = 28.dp, start = 8.dp)
+            ) {
+                Text("← Volver al Login", fontWeight = FontWeight.Bold)
+            }
+            com.example.equipo5cuidados.ui.directorio.DirectorioScreen(modifier = Modifier.fillMaxSize())
+        }
+    } else if (actual == null) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            LoginScreen(viewModel = authViewModel, modifier = Modifier.fillMaxSize())
+            Button(
+                onClick = { verDirectorioDirecto = true },
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 40.dp, end = 16.dp)
+            ) {
+                Text("📁 Ver BD Directorio")
+            }
+        }
     } else {
         Equipo5cuidadosApp(
             correoUsuario = actual.email,
@@ -101,6 +131,7 @@ fun Equipo5cuidadosApp(correoUsuario: String = "", onCerrarSesion: () -> Unit = 
                 correoUsuario = correoUsuario,
                 onCerrarSesion = onCerrarSesion
             )
+            AppDestinations.DIRECTORIO -> com.example.equipo5cuidados.ui.directorio.DirectorioScreen(modifier)
         }
     }
 }

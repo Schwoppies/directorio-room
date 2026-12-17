@@ -11,4 +11,5 @@ enum class AppDestinations(
     PLAN("Plan", R.drawable.ic_plan),
     MEDICAMENTOS("Medicamentos", R.drawable.ic_medicamentos),
     PERSONAS("Personas", R.drawable.ic_personas),
+    DIRECTORIO("Directorio", R.drawable.ic_personas),
 }
